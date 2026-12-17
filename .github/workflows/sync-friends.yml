@@ -1,7 +1,7 @@
 name: 同步友链到 aiasee
 
 # PR 合并进 main（或手动触发）后，把 friends/ 下的展示字段同步进私有仓库
-# 99966/aiasee 的本地集中文件并提交，随后由那边触发构建。
+# 99966/astro-aiasee 的本地集中文件并提交，随后由那边触发构建。
 on:
   push:
     branches: [main]
@@ -23,7 +23,7 @@ jobs:
       - name: 检出私有博客仓库
         uses: actions/checkout@v4
         with:
-          repository: 99966/aiasee
+          repository: 99966/astro-aiasee
           token: ${{ secrets.AIASEE_TOKEN }}
           path: friends-repo/aiasee
           fetch-depth: 1
