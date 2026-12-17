@@ -1,5 +1,5 @@
-import { readdir, readFile, writeFile } from 'node:fs/promises'
-import { join, resolve } from 'node:path'
+import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises'
+import { dirname, join, resolve } from 'node:path'
 import { parse as parseYaml, stringify as stringifyYaml } from 'yaml'
 
 /**
@@ -115,6 +115,7 @@ async function main() {
   }
 
   const merged = mergeWithLocalFields(remote, local)
+  await mkdir(dirname(targetPath), { recursive: true })
   await writeFile(targetPath, FILE_HEADER + stringifyYaml(merged, { lineWidth: 0 }), 'utf8')
   console.log(
     `已同步 ${merged.length} 条友链（远程 ${remote.length} 个文件，本地原有 ${local.length} 条）→ ${targetPath}`,
