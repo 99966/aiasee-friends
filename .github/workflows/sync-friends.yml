@@ -1,1 +1,50 @@
+name: 同步友链到 aiasee
 
+# PR 合并进 main（或手动触发）后，把 friends/ 下的展示字段同步进私有仓库
+# 99966/aiasee 的本地集中文件并提交，随后由那边触发构建。
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'friends/**'
+      - 'scripts/sync.mjs'
+      - '.github/workflows/sync-friends.yml'
+  workflow_dispatch:
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 检出友链仓库
+        uses: actions/checkout@v4
+        with:
+          path: friends-repo
+
+      - name: 检出私有博客仓库
+        uses: actions/checkout@v4
+        with:
+          repository: 99966/aiasee
+          token: ${{ secrets.AIASEE_TOKEN }}
+          path: friends-repo/aiasee
+          fetch-depth: 1
+
+      - name: 安装依赖
+        working-directory: friends-repo
+        run: npm install --no-audit --no-fund
+
+      - name: 同步友链数据
+        working-directory: friends-repo
+        run: node scripts/sync.mjs friends aiasee/src/content/friends/friends.yaml
+
+      - name: 提交并推送到私有仓库
+        working-directory: friends-repo/aiasee
+        run: |
+          if git diff --quiet -- src/content/friends/friends.yaml; then
+            echo "友链数据无变化，跳过提交"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/content/friends/friends.yaml
+          git commit -m "chore: 同步友链数据"
+          git push
