@@ -39,12 +39,12 @@ jobs:
       - name: 提交并推送到私有仓库
         working-directory: friends-repo/aiasee
         run: |
-          if git diff --quiet -- src/content/friends/friends.yaml; then
-            echo "友链数据无变化，跳过提交"
-            exit 0
-          fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add src/content/friends/friends.yaml
+          if git diff --cached --quiet; then
+            echo "友链数据无变化，跳过提交"
+            exit 0
+          fi
           git commit -m "chore: 同步友链数据"
           git push
